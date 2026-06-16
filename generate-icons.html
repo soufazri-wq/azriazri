@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head><meta charset="UTF-8"><title>توليد أيقونات التطبيق</title>
+<style>
+    body { font-family: sans-serif; text-align: center; padding: 40px; background: #f0f2f5; }
+    .card { background: white; border-radius: 12px; padding: 30px; max-width: 500px; margin: 20px auto; box-shadow: 0 2px 12px rgba(0,0,0,0.1); }
+    canvas { display: none; }
+    button { padding: 12px 24px; background: #2c3e7a; color: white; border: none; border-radius: 8px; font-size: 16px; cursor: pointer; margin: 10px; }
+    img { width: 128px; height: 128px; margin: 10px; border-radius: 20px; box-shadow: 0 2px 8px rgba(0,0,0,0.15); }
+    .done { color: #27ae60; font-weight: bold; margin-top: 15px; }
+    a { display: inline-block; margin: 10px; padding: 8px 16px; background: #3498db; color: white; text-decoration: none; border-radius: 6px; }
+</style>
+</head>
+<body>
+<div class="card">
+    <h1>توليد أيقونات التطبيق</h1>
+    <p style="color:#7f8c8d;margin:15px 0">اضغط على الزر لتوليد أيقونات تطبيق "مدير المحل"</p>
+    <canvas id="c" width="512" height="512"></canvas>
+    <div id="preview"></div>
+    <button onclick="generate()"><i class="fas fa-magic"></i> توليد الأيقونات</button>
+    <div id="result"></div>
+</div>
+<script>
+    function generate() {
+        const c = document.getElementById('c');
+        const ctx = c.getContext('2d');
+        const s = 512, r = 80;
+        ctx.clearRect(0, 0, s, s);
+
+        // Background
+        const grad = ctx.createLinearGradient(0, 0, s, s);
+        grad.addColorStop(0, '#2c3e7a');
+        grad.addColorStop(1, '#1e2d5e');
+        ctx.fillStyle = grad;
+        ctx.beginPath();
+        ctx.roundRect(0, 0, s, s, r);
+        ctx.fill();
+
+        // Store icon
+        ctx.fillStyle = '#f39c12';
+        ctx.font = 'bold 260px sans-serif';
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.fillText('🏪', s/2, s/2 - 10);
+
+        // Shop text
+        ctx.fillStyle = 'white';
+        ctx.font = 'bold 48px sans-serif';
+        ctx.fillText('مدير المحل', s/2, s - 60);
+
+        // Generate downloads
+        const preview = document.getElementById('preview');
+        const result = document.getElementById('result');
+        preview.innerHTML = '';
+        result.innerHTML = '';
+
+        [192, 512].forEach(size => {
+            const img = new Image();
+            img.onload = () => {
+                const tempC = document.createElement('canvas');
+                tempC.width = size;
+                tempC.height = size;
+                const tCtx = tempC.getContext('2d');
+                tCtx.drawImage(img, 0, 0, size, size);
+
+                // Preview
+                const p = new Image();
+                p.src = tempC.toDataURL();
+                p.width = 128;
+                p.height = 128;
+                preview.appendChild(p);
+
+                // Download link
+                const a = document.createElement('a');
+                a.href = tempC.toDataURL('image/png');
+                a.download = `icon-${size}.png`;
+                a.textContent = `⬇ icon-${size}.png`;
+                result.appendChild(a);
+            };
+            img.src = c.toDataURL();
+        });
+
+        const done = document.createElement('p');
+        done.className = 'done';
+        done.innerHTML = '✅ تم التوليد! اضغط على الروابط لتحميل الملفات';
+        result.appendChild(done);
+    }
+</script>
+</body>
+</html>
